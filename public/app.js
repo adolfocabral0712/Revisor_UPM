@@ -2,11 +2,11 @@ import { norm, number, day, id, defaultAliases, fields, compare, volumes } from 
 
 const $ = x => document.getElementById(x);
 const headers = {
-  numero: ["NUMERO","NRO","NRO REMITO","REMITO","RTO ORIGEN"],
-  fecha: ["FECHA","FECHA RTO"], producto: ["ARTICULO","PRODUCTO"],
-  origen: ["ORIGEN"], bruto: ["PESO BRUTO","BRUTO"], tara: ["PESO TARA","TARA"],
-  neto: ["PESO NETO","NETO","TONELADAS"], matricula: ["MATRICULA"],
-  mcs: ["MCS","M3","METROS CUBICOS","VOLUMEN MCS"],
+  numero: ["NUMERO","NRO","NRO REMITO","REMITO","RTO ORIGEN","RECEIPTORIGIN"],
+  fecha: ["FECHA","FECHA RTO","FECHA DOCUMENTO TRANSPORTE"], producto: ["ARTICULO","PRODUCTO","RECURSO ARTICULO"],
+  origen: ["ORIGEN"], bruto: ["PESO BRUTO","BRUTO","TONS BRUTO"], tara: ["PESO TARA","TARA","TARA CAMION"],
+  neto: ["PESO NETO","NETO","TONELADAS","TONS NETO"], matricula: ["MATRICULA","CAMION"],
+  mcs: ["MCS","M3","METROS CUBICOS","VOLUMEN MCS","M3 REAL"],
   densidad: ["DENSIDAD","DENSIDAD PROMEDIO","DENSIDAD BASICA"]
 };
 let book, results = [], options, hasVolume = false, page = 0, busy = false;
