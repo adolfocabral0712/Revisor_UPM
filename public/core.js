@@ -45,10 +45,16 @@ export const defaultAliases = {
     "Santa Teresa 2025 - UPM Paso de los Toros": "Santa Teresa"
   },
   producto: {
-    "Dunnii 7.20 Certificado": "Dunnii 7,20",
     "Grandis 7.20 Certificado": "Grandis 7,20",
-    "Maidenni 7.20 Certificado": "Maidenni 7,20",
-    "Viminalis 7.20 Certificado": "Viminalis 7,20"
+    "Dunnii 7.20 Certificado": "Dunnii 7,20",
+    "Viminalis 7.20 Certificado": "Viminalis 7,20",
+    "Maidenni 7.20 Certificado": "Maidenii 7,20",
+    "Globulus 7.20 FSC": "Globulus 7,20",
+    "Grandis 7.20 Controlado": "Grandis 7,20",
+    "Grandis 5.80 FSC": "Grandis 5,80",
+    "Maidenni 7.20 FSC": "Maidenii 7,20",
+    "Dunnii 7.20 FSC": "Dunnii 7,20",
+    "Dunnii 7.20 Controlado": "Dunnii 7,20"
   }
 };
 
