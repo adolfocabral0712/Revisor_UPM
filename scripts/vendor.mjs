@@ -1,0 +1,3 @@
+import { copyFile, mkdir } from "node:fs/promises";
+await mkdir("public/vendor", { recursive: true });
+await copyFile("node_modules/exceljs/dist/exceljs.min.js", "public/vendor/exceljs.min.js");

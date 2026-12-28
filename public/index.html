@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisor UPM | FAS</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><div class="brand">FAS</div><div><h1>Revisor de planillas UPM</h1><p>Paso de los Toros · Control de ingresos</p></div></header>
+<main>
+<section>
+<h2>1. Cargar planilla</h2>
+<p>Seleccioná el Excel recibido de UPM. Se compara por Número de UPM con rtoorigen de FAS.</p>
+<input id="file" type="file" accept=".xlsx">
+<label>Clave de acceso al Worker <input id="token" type="password" autocomplete="off" placeholder="Clave de acceso"></label>
+<label>Hoja <select id="sheet" disabled></select></label>
+<details><summary>Configuración de comparación</summary>
+<div class="settings">
+<label>Densidad del sistema <select id="densitySource"><option value="densidad">densidad</option><option value="densidad_promedio">densidad_promedio</option></select></label>
+<label>Tolerancia de pesos y MCS <input id="tol" type="number" min="0" step="any" value="0.01"></label>
+<label>Tolerancia de densidad <input id="dtol" type="number" min="0" step="any" value="0.001"></label>
+</div>
+<label>Equivalencias de nombres (JSON)<textarea id="aliases" rows="10" spellcheck="false"></textarea></label>
+<p>Agregá equivalencias entre nombres de UPM y FAS según corresponda. Los nombres sin equivalencia se comparan completos.</p>
+</details>
+<button id="run" disabled>Revisar planilla</button>
+<p id="message" role="status" aria-live="polite"></p>
+</section>
+<section id="results" hidden>
+<h2>2. Resultados</h2>
+<p id="mode"></p>
+<div id="cards" class="cards"></div>
+<div id="volume" hidden><h3>Acumulado de MCS</h3><p id="volumeInfo"></p><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Origen UPM</th><th>Producto UPM</th><th>Viajes</th><th>MCS UPM</th><th>MCS FAS</th><th>Diferencia</th></tr></thead><tbody id="volumeRows"></tbody></table></div></div>
+<div class="tools">
+<select id="filter" aria-label="Estado"><option value="">Todos los estados</option></select>
+<input id="search" placeholder="Buscar remito, origen o producto" aria-label="Buscar">
+<button id="export">Descargar revisión Excel</button>
+</div>
+<div class="tablewrap"><table><thead><tr><th>Fila</th><th>Número UPM</th><th>Remito FAS</th><th>Fecha UPM</th><th>Producto UPM</th><th>Estado</th><th>Detalle</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="pager"><button id="prev">Anterior</button><span id="page"></span><button id="next">Siguiente</button></div>
+</section>
+</main>
+<script src="/vendor/exceljs.min.js"></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

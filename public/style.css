@@ -1,0 +1,17 @@
+*{box-sizing:border-box}body{margin:0;background:#f4f3f1;color:#1f1f1f;font:15px system-ui,Segoe UI,sans-serif}
+header{background:#1f1f1f;color:white;display:flex;align-items:center;gap:18px;padding:22px max(20px,calc((100vw - 1200px)/2));border-bottom:5px solid #e86f18}
+.brand{background:#c65312;border-radius:12px;padding:15px;font-size:24px;font-weight:800}
+h1,h2,p{margin:0 0 12px}header h1,header p{margin:0}header p{color:#ddd}main{max-width:1240px;margin:24px auto;padding:0 18px}
+section{background:white;border:1px solid #ddd;border-radius:16px;padding:22px;margin-bottom:20px;box-shadow:0 3px 12px #0000000a}
+h2{color:#a8440d}label{display:block;margin:12px 0;font-weight:600}input,select,textarea,button{font:inherit}
+input,select,textarea{border:1px solid #bbb;border-radius:8px;padding:9px;background:white;color:#222;max-width:100%}
+label input,label select,label textarea{display:block;margin-top:5px}textarea{width:100%;font-family:monospace}
+button{border:0;border-radius:8px;background:#c65312;color:white;padding:10px 16px;font-weight:650;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}details{margin:14px 0;padding:12px;background:#f4f3f1;border-radius:8px}summary{cursor:pointer;font-weight:600}
+.settings,.tools,.pager,.cards{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.cards{margin:16px 0}
+.card{flex:1;min-width:125px;padding:14px;border:1px solid #ddd;border-radius:12px}.card strong{display:block;font-size:28px}
+.ok{background:#e4f5e8;color:#185d2a}.bad{background:#ffe5e3;color:#84251e}.warn{background:#fff0d8;color:#754400}
+.tablewrap{overflow:auto;margin-top:16px}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:10px;border-bottom:1px solid #ddd;vertical-align:top}th{background:#c65312;color:white;white-space:nowrap}
+.badge{display:inline-block;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:700;white-space:nowrap}
+.pager{justify-content:flex-end;margin-top:12px}.detail{min-width:240px}.detail p{margin:5px 0;overflow-wrap:anywhere}
+#message{margin-top:10px;white-space:pre-wrap}
