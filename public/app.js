@@ -155,13 +155,42 @@ function filtered() {
   return results.filter(r => (!s || r.status === s) &&
     (!q || norm([r.row.numero,r.row.origen,r.row.producto,r.sys?.remito].join(" ")).includes(q)));
 }
+function controlFields() {
+  return [["origen","Origen"],["producto","Producto"],["fecha","Fecha"],
+    ["matricula","Matrícula"],["neto","TONS"],
+    ...(options?.optional?.includes("mcs") ? [["mcs","MCS"]] : []),
+    ...(options?.optional?.includes("densidad") ? [["densidad","Densidad"]] : [])];
+}
+function checkStatus(r, key) {
+  if (r.status.startsWith("DUPLICADO") || r.status === "NUMERO INVALIDO") return "—";
+  const c = r.checks.find(c => c.key === key);
+  return !c ? "—" : c.status === "DIFERENCIA" ? "REVISAR" : c.status;
+}
+function reviewFields(r) {
+  if (!r.checks.length || r.status.startsWith("DUPLICADO")) return r.status;
+  const labels = { origen:"ORIGEN", producto:"PRODUCTO", fecha:"FECHA",
+    matricula:"MATRÍCULA", neto:"TONS", bruto:"BRUTO", tara:"TARA", mcs:"MCS", densidad:"DENSIDAD" };
+  return r.checks.filter(c => c.status !== "OK").map(c => labels[c.key] || c.label).join(", ") || "—";
+}
 function draw() {
   const list = filtered();
   page = Math.min(page, Math.max(0, Math.ceil(list.length / size) - 1));
+  const columns = controlFields();
+  const head = el("tr");
+  for (const h of ["Fila","Número UPM","Remito FAS","Revisar", ...columns.map(c => c[1]),"Estado","Detalle"]) head.append(el("th",h));
+  $("resultHead").replaceChildren(head);
   $("rows").replaceChildren();
   for (const r of list.slice(page * size, (page + 1) * size)) {
     const tr = el("tr");
-    for (const x of [r.row.fila,r.row.numero,r.sys?.remito || "—",day(r.row.fecha) || "—",r.row.producto]) tr.append(el("td",x));
+    for (const x of [r.row.fila,r.row.numero,r.sys?.remito || "—"]) tr.append(el("td",x));
+    const review = el("td");
+    review.append(el("span",reviewFields(r),"badge " + (r.status === "CORRECTO" ? "ok" : "bad")));
+    tr.append(review);
+    for (const [key] of columns) {
+      const status = checkStatus(r,key), td = el("td");
+      td.append(el("span",status,"badge " + tone(status)));
+      tr.append(td);
+    }
     const st = el("td"); st.append(el("span",r.status,"badge " + tone(r.status))); tr.append(st);
     const td = el("td",null,"detail");
     const details = el("details"); details.append(el("summary","Ver comparación"));
@@ -183,7 +212,17 @@ $("next").onclick = () => { page++; draw(); };
 $("export").onclick = async () => {
   try {
     const out = new ExcelJS.Workbook();
-    const sheet = out.addWorksheet("Revisión");
+    const control = out.addWorksheet("Control por remito");
+    const columns = controlFields();
+    control.addRow(["Fila","Número UPM","Remito FAS","Revisar", ...columns.map(c => c[1]),"Estado"]);
+    for (const r of results) control.addRow([r.row.fila,r.row.numero,r.sys?.remito || "",
+      reviewFields(r), ...columns.map(([key]) => checkStatus(r,key)),r.status]);
+    control.columns.forEach(c => c.width = 22);
+    control.getRow(1).font = { bold:true, color:{argb:"FFFFFFFF"} };
+    control.getRow(1).fill = { type:"pattern",pattern:"solid",fgColor:{argb:"FFC65312"} };
+    control.views = [{ state:"frozen", ySplit:1 }];
+    control.autoFilter = { from:{row:1,column:1}, to:{row:1,column:control.columnCount} };
+    const sheet = out.addWorksheet("Detalle");
     sheet.addRow(["Fila","Número UPM","Remito FAS","Estado","Campo","UPM","FAS","Diferencia UPM-FAS","Resultado"]);
     for (const r of results) {
       if (!r.checks.length) sheet.addRow([r.row.fila,r.row.numero,"",r.status,"","","","",""]);
