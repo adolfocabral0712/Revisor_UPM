@@ -46,7 +46,7 @@ export default {
                taraton::text AS tara, neto::text AS neto,
                matricula::text AS matricula, metros_cubicos::text AS mcs,
                densidad::text AS densidad, densidad_promedio::text AS densidad_promedio
-        FROM remitos2
+        FROM public.vw_revisor_upm_entradas
         WHERE UPPER(TRIM(deposito)) = 'UPM - PASO DE LOS TOROS'
           AND LOWER(TRIM(tipo_remito)) = 'entrada'
           AND TRIM(rtoorigen::text) = ANY($1::text[])
