@@ -15,9 +15,7 @@
 <label>Hoja <select id="sheet" disabled></select></label>
 <details><summary>Configuración de comparación</summary>
 <div class="settings">
-<label>Densidad del sistema <select id="densitySource"><option value="densidad">densidad</option><option value="densidad_promedio">densidad_promedio</option></select></label>
-<label>Tolerancia de pesos y MCS <input id="tol" type="number" min="0" step="any" value="0.01"></label>
-<label>Tolerancia de densidad <input id="dtol" type="number" min="0" step="any" value="0.001"></label>
+<label>Tolerancia de pesos <input id="tol" type="number" min="0" step="any" value="0.01"></label>
 </div>
 <label>Equivalencias de nombres (JSON)<textarea id="aliases" rows="10" spellcheck="false"></textarea></label>
 <p>Agregá equivalencias entre nombres de UPM y FAS según corresponda. Los nombres sin equivalencia se comparan completos.</p>
@@ -29,14 +27,21 @@
 <h2>2. Resultados</h2>
 <p id="mode"></p>
 <div id="cards" class="cards"></div>
-<div id="volume" hidden><h3>Acumulado de MCS</h3><p id="volumeInfo"></p><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Origen UPM</th><th>Producto UPM</th><th>Viajes</th><th>MCS UPM</th><th>MCS FAS</th><th>Diferencia</th></tr></thead><tbody id="volumeRows"></tbody></table></div></div>
+<button id="export">Descargar revisión Excel</button>
+<h3>Acceso rápido por campo</h3>
+<p>Seleccioná una tarjeta para ver los remitos con diferencias de ese campo. Los duplicados y los remitos no encontrados se consultan en el listado general.</p>
+<div id="fieldCards" class="cards"></div>
+<div id="fieldTables"></div>
+<div id="volume" hidden><h3>Acumulado de MCS</h3><p id="volumeInfo"></p><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Origen UPM</th><th>Producto UPM</th><th>Viajes</th><th>MCS planilla</th></tr></thead><tbody id="volumeRows"></tbody></table></div></div>
+<details class="all-results"><summary>Todos los remitos y filtros</summary>
 <div class="tools">
 <select id="filter" aria-label="Estado"><option value="">Todos los estados</option></select>
 <input id="search" placeholder="Buscar remito, origen o producto" aria-label="Buscar">
-<button id="export">Descargar revisión Excel</button>
+
 </div>
 <div class="tablewrap"><table><thead id="resultHead"></thead><tbody id="rows"></tbody></table></div>
 <div class="pager"><button id="prev">Anterior</button><span id="page"></span><button id="next">Siguiente</button></div>
+</details>
 </section>
 </main>
 <script src="/vendor/exceljs.min.js"></script>

@@ -15,3 +15,10 @@ button:disabled{opacity:.5;cursor:default}details{margin:14px 0;padding:12px;bac
 .badge{display:inline-block;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:700;white-space:nowrap}
 .pager{justify-content:flex-end;margin-top:12px}.detail{min-width:240px}.detail p{margin:5px 0;overflow-wrap:anywhere}
 #message{margin-top:10px;white-space:pre-wrap}
+.field-card{display:block;text-decoration:none;color:inherit;cursor:pointer;min-width:140px}
+.field-card:hover,.field-card:focus-visible{outline:2px solid #c65312;outline-offset:2px}
+.field-panel{border:1px solid #ddd;border-radius:12px;padding:14px;margin:14px 0;scroll-margin-top:16px}
+.field-panel h3{margin:0 0 8px}
+.field-panel button{margin-top:12px}
+.all-results{margin-top:18px}
+.back-link{display:inline-block;margin:12px 0 0 12px;color:#a8440d}

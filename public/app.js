@@ -6,8 +6,7 @@ const headers = {
   fecha: ["FECHA","FECHA RTO","FECHA DOCUMENTO TRANSPORTE"], producto: ["ARTICULO","PRODUCTO","RECURSO ARTICULO"],
   origen: ["ORIGEN"], bruto: ["PESO BRUTO","BRUTO","TONS BRUTO"], tara: ["PESO TARA","TARA","TARA CAMION"],
   neto: ["PESO NETO","NETO","TONELADAS","TONS NETO"], matricula: ["MATRICULA","CAMION"],
-  mcs: ["MCS","M3","METROS CUBICOS","VOLUMEN MCS","M3 REAL"],
-  densidad: ["DENSIDAD","DENSIDAD PROMEDIO","DENSIDAD BASICA"]
+  mcs: ["MCS","M3","METROS CUBICOS","VOLUMEN MCS","M3 REAL"]
 };
 let book, results = [], options, hasVolume = false, page = 0, busy = false;
 const size = 100;
@@ -74,8 +73,8 @@ $("run").addEventListener("click", async () => {
   busy = true; $("run").disabled = true; $("file").disabled = true; $("sheet").disabled = true;
   $("results").hidden = true;
   try {
-    const tol = number($("tol").value), density = number($("dtol").value);
-    if (tol === null || density === null || tol < 0 || density < 0) throw Error("Revisá las tolerancias.");
+    const tol = number($("tol").value);
+    if (tol === null || tol < 0) throw Error("Revisá la tolerancia de pesos.");
     const aliases = JSON.parse($("aliases").value);
     for (const k of ["origen","producto"]) {
       if (aliases[k] && (typeof aliases[k] !== "object" || Array.isArray(aliases[k]) ||
@@ -84,7 +83,7 @@ $("run").addEventListener("click", async () => {
     const { rows, cols } = readRows();
     if (!rows.length) throw Error("La hoja no contiene registros.");
     hasVolume = !!cols.mcs;
-    options = { tolerance: tol, density, aliases, optional: ["mcs","densidad"].filter(k => cols[k]) };
+    options = { tolerance: tol, aliases, optional: [] };
     const nums = [...new Set(rows.map(r => r.numero).filter(n => /^\d{1,20}$/.test(n)))];
     const system = new Map();
     for (let i = 0; i < nums.length; i += 500) {
@@ -98,7 +97,7 @@ $("run").addEventListener("click", async () => {
       for (const s of data.registros) {
         const key = id(s.numero);
         if (!system.has(key)) system.set(key, []);
-        system.get(key).push({ ...s, densidad: s[$("densitySource").value] });
+        system.get(key).push(s);
       }
     }
     const counts = new Map();
@@ -121,8 +120,8 @@ function tone(s) { return s === "CORRECTO" || s === "OK" ? "ok" : s === "REVISAR
 function fmt(n) { return n == null ? "—" : Number(n).toLocaleString("es-UY", {minimumFractionDigits:2,maximumFractionDigits:3}); }
 function display(v) { return v instanceof Date ? day(v) : v == null || v === "" ? "—" : String(v); }
 function render() {
-  $("mode").textContent = hasVolume ? "Control con MCS · Se incluyen las comparaciones de las columnas disponibles." :
-    "Control de ingresos · Sin columna MCS en la planilla.";
+  $("mode").textContent = hasVolume ? "Control de ingresos · MCS disponible para el acumulado informativo." :
+    "Control de ingresos.";
   $("cards").replaceChildren(); $("filter").replaceChildren();
   const statuses = ["CORRECTO","REVISAR","NO ENCONTRADO","DUPLICADO SISTEMA","DUPLICADO EXCEL","NUMERO INVALIDO"];
   const all = el("option","Todos los estados"); all.value = ""; $("filter").append(all);
@@ -136,18 +135,16 @@ function render() {
   $("volume").hidden = !hasVolume;
   if (hasVolume) {
     const v = volumes(results);
-    $("volumeInfo").textContent = "MCS UPM: " + (v.upmCount ? fmt(v.upm) : "sin datos") +
-      " · MCS FAS: " + (v.fasCount ? fmt(v.fas) : "sin datos") +
-      " · Diferencia en pares con ambos valores: " + (v.pairedCount ? fmt(v.pairedUpm - v.pairedFas) : "sin datos") +
-      ". Se excluyen números duplicados o inválidos. FAS incluye solo coincidencias únicas con MCS.";
+    $("volumeInfo").textContent = "MCS de la planilla: " + (v.upmCount ? fmt(v.upm) : "sin datos") +
+      ". Información para el acumulado. Se excluyen números duplicados o inválidos.";
     $("volumeRows").replaceChildren();
     for (const g of v.groups) {
       const tr = el("tr");
-      for (const x of [g.fecha,g.origen,g.producto,g.viajes,g.upmCount ? fmt(g.upm) : "—",
-          g.fasCount ? fmt(g.fas) : "—",g.pairedCount ? fmt(g.pairedUpm-g.pairedFas) : "—"]) tr.append(el("td",x));
+      for (const x of [g.fecha,g.origen,g.producto,g.viajes,g.upmCount ? fmt(g.upm) : "—"]) tr.append(el("td",x));
       $("volumeRows").append(tr);
     }
   }
+  renderFieldTables();
   $("search").value = ""; draw();
 }
 function filtered() {
@@ -157,9 +154,7 @@ function filtered() {
 }
 function controlFields() {
   return [["origen","Origen"],["producto","Producto"],["fecha","Fecha"],
-    ["matricula","Matrícula"],["neto","TONS"],
-    ...(options?.optional?.includes("mcs") ? [["mcs","MCS"]] : []),
-    ...(options?.optional?.includes("densidad") ? [["densidad","Densidad"]] : [])];
+    ["matricula","Matrícula"],["neto","TONS"]];
 }
 function checkStatus(r, key) {
   if (r.status.startsWith("DUPLICADO") || r.status === "NUMERO INVALIDO") return "—";
@@ -169,8 +164,69 @@ function checkStatus(r, key) {
 function reviewFields(r) {
   if (!r.checks.length || r.status.startsWith("DUPLICADO")) return r.status;
   const labels = { origen:"ORIGEN", producto:"PRODUCTO", fecha:"FECHA",
-    matricula:"MATRÍCULA", neto:"TONS", bruto:"BRUTO", tara:"TARA", mcs:"MCS", densidad:"DENSIDAD" };
+    matricula:"MATRÍCULA", neto:"TONS", bruto:"BRUTO", tara:"TARA" };
   return r.checks.filter(c => c.status !== "OK").map(c => labels[c.key] || c.label).join(", ") || "—";
+}
+function fieldDifferences(key) {
+  return results.filter(r => r.status === "REVISAR").flatMap(r => {
+    const check = r.checks.find(c => c.key === key && c.status !== "OK");
+    return check ? [{ r, check }] : [];
+  });
+}
+function fieldValue(v, key) {
+  if (v === null || v === undefined || v === "") return "Sin dato";
+  if (key === "fecha") return day(v) || display(v);
+  if (key === "neto" && number(v) !== null)
+    return number(v).toLocaleString("es-UY", { maximumFractionDigits: 3 });
+  return display(v);
+}
+function renderFieldTables() {
+  $("fieldCards").replaceChildren();
+  $("fieldTables").replaceChildren();
+  for (const [key, label] of controlFields()) {
+    const differences = fieldDifferences(key);
+    const compared = results.some(r => (r.status === "CORRECTO" || r.status === "REVISAR") && r.checks.some(c => c.key === key));
+    const link = el("a", null, "card field-card " + (differences.length ? "bad" : compared ? "ok" : "warn"));
+    link.href = "#field-" + key;
+    link.append(el("span",label), el("strong",differences.length),
+      el("span",differences.length ? "REVISAR" : compared ? "Sin diferencias detectadas" : "Sin comparar"));
+    $("fieldCards").append(link);
+    const section = el("div",null,"field-panel"); section.id = "field-" + key;
+    section.append(el("h3",label + " · " + differences.length + " para revisar"));
+    if (!differences.length) {
+      section.append(el("p",compared ? "Sin diferencias en las comparaciones disponibles." : "No hay registros comparables para este campo.","badge " + (compared ? "ok" : "warn")));
+      $("fieldTables").append(section); continue;
+    }
+    const wrap = el("div",null,"tablewrap"), table = el("table");
+    const head = el("thead"), hr = el("tr");
+    for (const title of ["Número UPM","Remito FAS","UPM","FAS","Resultado"]) hr.append(el("th",title));
+    head.append(hr); table.append(head);
+    const body = el("tbody"); table.append(body); wrap.append(table); section.append(wrap);
+    const more = el("button","Mostrar más");
+    let shown = 0;
+    function nextBatch() {
+      for (const {r,check} of differences.slice(shown,shown+100)) {
+        const row = el("tr");
+        for (const v of [r.row.numero,r.sys?.remito || "—",fieldValue(check.excel,key),
+          fieldValue(check.sistema,key),check.status === "SIN DATO" ? "SIN DATO" : "REVISAR"]) row.append(el("td",v));
+        body.append(row);
+      }
+      shown = Math.min(shown+100,differences.length);
+      more.hidden = shown >= differences.length;
+    }
+    more.onclick = nextBatch; section.append(more); nextBatch();
+    const back = el("a","Volver a las tarjetas","back-link"); back.href = "#fieldCards"; section.append(back);
+    $("fieldTables").append(section);
+  }
+}
+function differenceDetail(r) {
+  if (r.status.startsWith("DUPLICADO") || r.status === "NUMERO INVALIDO" || r.status === "NO ENCONTRADO")
+    return r.status;
+  return r.checks.filter(c => c.status !== "OK").map(c => {
+    const label = c.key === "neto" ? "TONS" : c.label;
+    if (c.status === "SIN DATO") return label + " (sin dato · UPM: " + display(c.excel) + " / FAS: " + display(c.sistema) + ")";
+    return label + " (UPM: " + display(c.excel) + " / FAS: " + display(c.sistema) + ")";
+  }).join(", ") || "—";
 }
 function draw() {
   const list = filtered();
@@ -192,16 +248,8 @@ function draw() {
       tr.append(td);
     }
     const st = el("td"); st.append(el("span",r.status,"badge " + tone(r.status))); tr.append(st);
-    const td = el("td",null,"detail");
-    const details = el("details"); details.append(el("summary","Ver comparación"));
-    if (r.status.includes("DUPLICADO")) details.append(el("p","Revisar las coincidencias antes de validar."));
-    for (const c of r.checks) {
-      const p = el("p", c.label + " · " + c.status + " | UPM: " + display(c.excel) + " | FAS: " + display(c.sistema));
-      if (c.status !== "OK") p.className = tone(c.status);
-      details.append(p);
-    }
-    if (r.matches) for (const s of r.matches) details.append(el("p","Remito FAS: " + display(s.remito) + " · Fecha: " + display(s.fecha)));
-    td.append(details); tr.append(td); $("rows").append(tr);
+    const td = el("td",differenceDetail(r),"detail");
+    tr.append(td); $("rows").append(tr);
   }
   $("page").textContent = (list.length ? page + 1 : 0) + " / " + Math.ceil(list.length / size) + " · " + list.length + " filas";
   $("prev").disabled = page === 0; $("next").disabled = (page + 1) * size >= list.length;
@@ -214,31 +262,39 @@ $("export").onclick = async () => {
     const out = new ExcelJS.Workbook();
     const control = out.addWorksheet("Control por remito");
     const columns = controlFields();
-    control.addRow(["Fila","Número UPM","Remito FAS","Revisar", ...columns.map(c => c[1]),"Estado"]);
+    control.addRow(["Fila","Número UPM","Remito FAS","Revisar", ...columns.map(c => c[1]),"Estado","Detalle"]);
     for (const r of results) control.addRow([r.row.fila,r.row.numero,r.sys?.remito || "",
-      reviewFields(r), ...columns.map(([key]) => checkStatus(r,key)),r.status]);
+      reviewFields(r), ...columns.map(([key]) => checkStatus(r,key)),r.status,differenceDetail(r)]);
     control.columns.forEach(c => c.width = 22);
     control.getRow(1).font = { bold:true, color:{argb:"FFFFFFFF"} };
     control.getRow(1).fill = { type:"pattern",pattern:"solid",fgColor:{argb:"FFC65312"} };
     control.views = [{ state:"frozen", ySplit:1 }];
     control.autoFilter = { from:{row:1,column:1}, to:{row:1,column:control.columnCount} };
     const sheet = out.addWorksheet("Detalle");
-    sheet.addRow(["Fila","Número UPM","Remito FAS","Estado","Campo","UPM","FAS","Diferencia UPM-FAS","Resultado"]);
-    for (const r of results) {
-      if (!r.checks.length) sheet.addRow([r.row.fila,r.row.numero,"",r.status,"","","","",""]);
-      for (const c of r.checks) sheet.addRow([r.row.fila,r.row.numero,r.sys?.remito || "",r.status,
-        c.label,display(c.excel),display(c.sistema),c.delta,c.status]);
-    }
-    sheet.columns.forEach(c => c.width = 22); sheet.getColumn(5).width = 26;
+    sheet.addRow(["Fila","Número UPM","Remito FAS","Revisar","Detalle"]);
+    for (const r of results) if (r.status !== "CORRECTO")
+      sheet.addRow([r.row.fila,r.row.numero,r.sys?.remito || "",reviewFields(r),differenceDetail(r)]);
+    sheet.columns.forEach(c => c.width = 24);
+    sheet.getColumn(5).width = 90;
     sheet.getRow(1).font = { bold:true, color:{argb:"FFFFFFFF"} };
     sheet.getRow(1).fill = { type:"pattern",pattern:"solid",fgColor:{argb:"FFC65312"} };
     sheet.views = [{ state:"frozen", ySplit:1 }];
+    for (const [key,label] of controlFields()) {
+      const tab = out.addWorksheet(label);
+      tab.addRow(["Número UPM","Remito FAS","UPM","FAS","Resultado"]);
+      for (const {r,check} of fieldDifferences(key))
+        tab.addRow([r.row.numero,r.sys?.remito || "",fieldValue(check.excel,key),
+          fieldValue(check.sistema,key),check.status === "SIN DATO" ? "SIN DATO" : "REVISAR"]);
+      tab.columns.forEach(c => c.width = 30);
+      tab.getRow(1).font = {bold:true,color:{argb:"FFFFFFFF"}};
+      tab.getRow(1).fill = {type:"pattern",pattern:"solid",fgColor:{argb:"FFC65312"}};
+      tab.views = [{state:"frozen",ySplit:1}];
+    }
     if (hasVolume) {
       const vs = out.addWorksheet("Acumulado MCS");
-      vs.addRow(["Fecha","Origen UPM","Producto UPM","Viajes","MCS UPM","MCS FAS","Diferencia pares","Pares comparables"]);
+      vs.addRow(["Fecha","Origen","Producto","Viajes","MCS planilla"]);
       for (const g of volumes(results).groups) vs.addRow([g.fecha,g.origen,g.producto,g.viajes,
-        g.upmCount ? g.upm : null,g.fasCount ? g.fas : null,
-        g.pairedCount ? g.pairedUpm-g.pairedFas : null,g.pairedCount]);
+        g.upmCount ? g.upm : null]);
       vs.columns.forEach(c => c.width = 24); vs.getRow(1).font = { bold:true };
     }
     const blob = new Blob([await out.xlsx.writeBuffer()], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
