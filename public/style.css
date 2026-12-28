@@ -28,3 +28,8 @@ button:disabled{opacity:.5;cursor:default}details{margin:14px 0;padding:12px;bac
 .status-card.selected{outline:2px solid #c65312;outline-offset:2px}
 .missing-row td{background:#ffe5e3;color:#84251e}
 #allResults{scroll-margin-top:12px}
+.field-panel .field-summary{cursor:pointer;padding:8px 10px;border-radius:8px;font-weight:700;display:list-item;list-style-position:inside}
+.field-panel[open] .field-summary{margin-bottom:10px}
+#volume>summary{cursor:pointer;font-weight:700;color:#a8440d}
+#volume[open]>summary{margin-bottom:10px}
+.summary-panel table th,.summary-panel table td{text-align:center;vertical-align:middle}

@@ -244,10 +244,15 @@ function renderFieldTables() {
     const link = el("a", null, "card field-card " + (differences.length ? "bad" : compared ? "ok" : "warn"));
     link.href = "#field-" + key;
     link.append(el("span",label), el("strong",differences.length),
-      el("span",differences.length ? "REVISAR" : compared ? "Sin diferencias detectadas" : "Sin comparar"));
+      el("span",differences.length === 1 ? "Hay 1 diferencia" : differences.length ? "Hay " + differences.length + " diferencias" : compared ? "Sin diferencias" : "Sin comparar"));
     $("fieldCards").append(link);
-    const section = el("div",null,"field-panel"); section.id = "field-" + key;
-    section.append(el("h3",label + " · " + differences.length + " para revisar"));
+    const section = el("details",null,"field-panel"); section.id = "field-" + key;
+    section.open = false;
+    const countText = differences.length === 1 ? "Hay 1 diferencia" : "Hay " + differences.length + " diferencias";
+    const title = differences.length ? label + " · " + countText :
+      label + " · " + (compared ? "Sin diferencias" : "Sin comparar");
+    section.append(el("summary",title,"field-summary " + (differences.length ? "bad" : compared ? "ok" : "warn")));
+    link.onclick = () => { section.open = true; };
     if (!differences.length) {
       section.append(el("p",compared ? "Sin diferencias en las comparaciones disponibles." : "No hay registros comparables para este campo.","badge " + (compared ? "ok" : "warn")));
       $("fieldTables").append(section); continue;
