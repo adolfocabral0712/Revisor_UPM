@@ -40,6 +40,23 @@
 <tbody id="summaryRows"></tbody>
 </table></div>
 </div>
+<details id="densityPanel" class="density-panel" open hidden>
+<summary>Gráfico de densidades por origen y producto</summary>
+<p id="densityInfo"></p>
+<label>Origen y producto <select id="densitySelect"></select></label>
+<p class="density-legend"><span class="legend-box">■</span> Cuartiles Q1–Q3 y mediana
+ · <span class="legend-band">■</span> Media ± 1 desviación estándar
+ · <span class="legend-mean">◆</span> Media
+ · <span class="legend-outlier">●</span> Atípico</p>
+<div id="densityChart" class="density-chart"></div>
+<div class="pager"><button id="densityPrev">Anterior</button><span id="densityPage"></span><button id="densityNext">Siguiente</button></div>
+<p>Se consideran atípicos los valores fuera de Q1 − 1,5 × RIC y Q3 + 1,5 × RIC. Se requieren al menos 4 observaciones por grupo para señalar atípicos. La desviación estándar es muestral (n − 1).</p>
+<p>El gráfico muestra hasta 150 puntos ordinarios por grupo y todos los atípicos. Las estadísticas usan todos los datos válidos.</p>
+<details><summary>Estadísticas del gráfico</summary>
+<div class="tablewrap"><table class="density-stats"><thead><tr><th>Origen</th><th>Producto</th><th>N</th><th>Media</th><th>Mediana</th><th>Desv. estándar</th><th>CV %</th><th>Rango</th><th>Atípicos</th></tr></thead><tbody id="densityRows"></tbody></table></div>
+<p>CV = desviación estándar / media × 100. La tabla corresponde a la página del gráfico seleccionada.</p>
+</details>
+</details>
 <details id="volume" hidden><summary>Acumulado de MCS</summary><p id="volumeInfo"></p><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Origen UPM</th><th>Producto UPM</th><th>Viajes</th><th>MCS planilla</th></tr></thead><tbody id="volumeRows"></tbody></table></div></details>
 <details class="all-results" id="allResults"><summary>Todos los remitos y filtros</summary>
 <div class="tools">

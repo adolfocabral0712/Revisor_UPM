@@ -8,6 +8,7 @@ const files = [
   ["/index.html", "public/index.html", "text/html; charset=utf-8"],
   ["/app.js", "public/app.js", "text/javascript; charset=utf-8"],
   ["/core.js", "public/core.js", "text/javascript; charset=utf-8"],
+  ["/density.js", "public/density.js", "text/javascript; charset=utf-8"],
   ["/style.css", "public/style.css", "text/css; charset=utf-8"],
   ["/vendor/exceljs.min.js", "public/vendor/exceljs.min.js", "text/javascript; charset=utf-8"]
 ];

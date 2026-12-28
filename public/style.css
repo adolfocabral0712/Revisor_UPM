@@ -33,3 +33,11 @@ button:disabled{opacity:.5;cursor:default}details{margin:14px 0;padding:12px;bac
 #volume>summary{cursor:pointer;font-weight:700;color:#a8440d}
 #volume[open]>summary{margin-bottom:10px}
 .summary-panel table th,.summary-panel table td{text-align:center;vertical-align:middle}
+.density-panel{margin:18px 0}
+.density-panel>summary{font-size:18px;color:#a8440d}
+.density-panel[open]>summary{margin-bottom:14px}
+.density-chart{overflow:auto;max-height:650px;background:#fff;border:1px solid #ddd;border-radius:10px}
+.density-chart svg{display:block;width:100%;min-width:760px;height:auto}
+.density-legend{font-size:13px;line-height:1.8}
+.legend-box{color:#a8440b}.legend-band{color:#8bb6e3}.legend-mean{color:#1762a1}.legend-outlier{color:#c62828}
+.density-stats th,.density-stats td{text-align:center;vertical-align:middle}

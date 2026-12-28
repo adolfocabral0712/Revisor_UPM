@@ -1,3 +1,4 @@
+import { renderDensity, densityGroups } from "./density.js";
 import { norm, number, day, id, defaultAliases, canonical, fields, compare, volumes } from "./core.js";
 
 const $ = x => document.getElementById(x);
@@ -199,7 +200,7 @@ function render() {
       $("volumeRows").append(tr);
     }
   }
-  renderFieldTables(); renderSummary();
+  renderFieldTables(); renderSummary(); renderDensity(results,options.aliases);
   $("search").value = ""; draw();
 }
 function filtered() {
@@ -373,6 +374,21 @@ $("export").onclick = async () => {
     summary.getRow(1).font = {bold:true,color:{argb:"FFFFFFFF"}};
     summary.getRow(1).fill = {type:"pattern",pattern:"solid",fgColor:{argb:"FFC65312"}};
     summary.views = [{state:"frozen",ySplit:1}];
+    const densityGroupsList = densityGroups(results,options.aliases);
+    if (densityGroupsList.length) {
+      const stats = out.addWorksheet("Estadísticas densidad");
+      stats.addRow(["Origen","Producto","N","Media t/m³","Mediana","Desv. estándar muestral","CV %","Mínimo","Máximo","Rango","Q1","Q3","Outliers"]);
+      for (const g of densityGroupsList) stats.addRow([g.origen,g.producto,g.n,g.mean,g.median,g.sd,g.cv,
+        g.min,g.max,g.range,g.q1,g.q3,g.n >= 4 ? g.outliers.length : null]);
+      stats.columns.forEach(c => c.width=23); stats.getRow(1).font={bold:true};
+      stats.views=[{state:"frozen",ySplit:1}];
+      const outliers=out.addWorksheet("Outliers densidad");
+      outliers.addRow(["Origen","Producto","Número UPM","Fecha","Densidad t/m³"]);
+      for (const g of densityGroupsList) for (const pt of g.outliers)
+        outliers.addRow([g.origen,g.producto,pt.numero,pt.fecha,pt.value]);
+      outliers.columns.forEach(c => c.width=25); outliers.getRow(1).font={bold:true};
+      outliers.views=[{state:"frozen",ySplit:1}];
+    }
     if (hasVolume) {
       const vs = out.addWorksheet("Acumulado MCS");
       vs.addRow(["Fecha","Origen","Producto","Viajes","MCS planilla"]);
