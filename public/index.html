@@ -27,6 +27,10 @@
 <h2>2. Resultados</h2>
 <p id="mode"></p>
 <div id="cards" class="cards"></div>
+<div id="mcsCard" class="mcs-card" hidden>
+  <span>Total MCS quincena</span>
+  <strong id="mcsTotal">—</strong>
+</div>
 <button id="export">Descargar revisión Excel</button>
 <h3>Acceso rápido por campo</h3>
 <p>Seleccioná una tarjeta para ver los remitos con diferencias de ese campo. Los duplicados y los remitos no encontrados se consultan en el listado general.</p>
@@ -57,7 +61,6 @@
 <p>CV = desviación estándar / media × 100. La tabla corresponde a la página del gráfico seleccionada.</p>
 </details>
 </details>
-<details id="volume" hidden><summary>Acumulado de MCS</summary><p id="volumeInfo"></p><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Origen UPM</th><th>Producto UPM</th><th>Viajes</th><th>MCS planilla</th></tr></thead><tbody id="volumeRows"></tbody></table></div></details>
 <details class="all-results" id="allResults"><summary>Todos los remitos y filtros</summary>
 <div class="tools">
 <select id="filter" aria-label="Estado"><option value="">Todos los estados</option></select>

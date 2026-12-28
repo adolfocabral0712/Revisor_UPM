@@ -174,7 +174,7 @@ function updateStatusCards() {
   }
 }
 function render() {
-  $("mode").textContent = hasVolume ? "Control de ingresos · MCS disponible para el acumulado informativo." :
+  $("mode").textContent = hasVolume ? "Control de ingresos · Total MCS de la planilla disponible." :
     "Control de ingresos.";
   $("cards").replaceChildren(); $("filter").replaceChildren();
   const statuses = ["CORRECTO","REVISAR","NO ENCONTRADO","DUPLICADO SISTEMA","DUPLICADO EXCEL","NUMERO INVALIDO"];
@@ -188,17 +188,11 @@ function render() {
     card.append(el("strong", count), el("span", status)); $("cards").append(card);
     if (status !== "TOTAL") { const o = el("option",status); o.value = status; $("filter").append(o); }
   }
-  $("volume").hidden = !hasVolume;
+  $("mcsCard").hidden = !hasVolume;
+  $("mcsTotal").textContent = "—";
   if (hasVolume) {
     const v = volumes(results);
-    $("volumeInfo").textContent = "MCS de la planilla: " + (v.upmCount ? fmt(v.upm) : "sin datos") +
-      ". Información para el acumulado. Se excluyen números duplicados o inválidos.";
-    $("volumeRows").replaceChildren();
-    for (const g of v.groups) {
-      const tr = el("tr");
-      for (const x of [g.fecha,g.origen,g.producto,g.viajes,g.upmCount ? fmt(g.upm) : "—"]) tr.append(el("td",x));
-      $("volumeRows").append(tr);
-    }
+    $("mcsTotal").textContent = v.upmCount ? fmt(v.upm) + " MCS" : "—";
   }
   renderFieldTables(); renderSummary(); renderDensity(results,options.aliases);
   $("search").value = ""; draw();

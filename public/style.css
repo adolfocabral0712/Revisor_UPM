@@ -41,3 +41,10 @@ button:disabled{opacity:.5;cursor:default}details{margin:14px 0;padding:12px;bac
 .density-legend{font-size:13px;line-height:1.8}
 .legend-box{color:#a8440b}.legend-band{color:#8bb6e3}.legend-mean{color:#1762a1}.legend-outlier{color:#c62828}
 .density-stats th,.density-stats td{text-align:center;vertical-align:middle}
+
+.mcs-card{border:2px solid #c65312;border-radius:14px;padding:16px 22px;background:#fff7ee;max-width:360px;margin:14px 0;color:#1f1f1f}
+.mcs-card[hidden]{display:none}
+.mcs-card span{display:block;font-weight:650;color:#a8440d}
+.mcs-card strong{display:block;font-size:clamp(26px,4vw,38px);line-height:1.25;font-variant-numeric:tabular-nums}
+.status-card,.field-card,.mcs-card{text-align:center}
+.field-card span,.status-card span{display:block}
