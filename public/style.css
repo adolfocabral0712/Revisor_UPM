@@ -22,3 +22,9 @@ button:disabled{opacity:.5;cursor:default}details{margin:14px 0;padding:12px;bac
 .field-panel button{margin-top:12px}
 .all-results{margin-top:18px}
 .back-link{display:inline-block;margin:12px 0 0 12px;color:#a8440d}
+.summary-panel{border:1px solid #ddd;border-radius:12px;padding:14px;margin:18px 0}
+.status-card{text-align:left;cursor:pointer;font-weight:inherit}
+.status-card:not(.ok):not(.bad):not(.warn){background:#fff;color:#1f1f1f}
+.status-card.selected{outline:2px solid #c65312;outline-offset:2px}
+.missing-row td{background:#ffe5e3;color:#84251e}
+#allResults{scroll-margin-top:12px}

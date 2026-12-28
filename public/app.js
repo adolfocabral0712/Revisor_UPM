@@ -1,4 +1,4 @@
-import { norm, number, day, id, defaultAliases, fields, compare, volumes } from "./core.js";
+import { norm, number, day, id, defaultAliases, canonical, fields, compare, volumes } from "./core.js";
 
 const $ = x => document.getElementById(x);
 const headers = {
@@ -6,7 +6,8 @@ const headers = {
   fecha: ["FECHA","FECHA RTO","FECHA DOCUMENTO TRANSPORTE"], producto: ["ARTICULO","PRODUCTO","RECURSO ARTICULO"],
   origen: ["ORIGEN"], bruto: ["PESO BRUTO","BRUTO","TONS BRUTO"], tara: ["PESO TARA","TARA","TARA CAMION"],
   neto: ["PESO NETO","NETO","TONELADAS","TONS NETO"], matricula: ["MATRICULA","CAMION"],
-  mcs: ["MCS","M3","METROS CUBICOS","VOLUMEN MCS","M3 REAL"]
+  mcs: ["MCS","M3","METROS CUBICOS","VOLUMEN MCS","M3 REAL"],
+  densidad: ["DENSIDAD","DENSIDAD PROMEDIO","DENSIDAD BASICA"]
 };
 let book, results = [], options, hasVolume = false, page = 0, busy = false;
 const size = 100;
@@ -119,6 +120,58 @@ function el(tag, text, cls) {
 function tone(s) { return s === "CORRECTO" || s === "OK" ? "ok" : s === "REVISAR" || s === "DIFERENCIA" ? "bad" : "warn"; }
 function fmt(n) { return n == null ? "—" : Number(n).toLocaleString("es-UY", {minimumFractionDigits:2,maximumFractionDigits:3}); }
 function display(v) { return v instanceof Date ? day(v) : v == null || v === "" ? "—" : String(v); }
+function groupedSummary() {
+  const groups = new Map();
+  let excluded = 0;
+  for (const r of results) {
+    if (!/^\d{1,20}$/.test(r.row.numero) || r.status === "DUPLICADO EXCEL") { excluded++; continue; }
+    const origin = canonical(r.row.origen, options?.aliases?.origen) || "SIN ORIGEN";
+    const product = canonical(r.row.producto, options?.aliases?.producto) || "SIN PRODUCTO";
+    const key = JSON.stringify([origin,product]);
+    if (!groups.has(key)) groups.set(key,{origen:origin,producto:product,viajes:0,
+      tons:0,tonsCount:0,mcs:0,mcsCount:0,density:0,densityCount:0});
+    const g = groups.get(key); g.viajes++;
+    const tons = number(r.row.neto), mcs = number(r.row.mcs), density = number(r.row.densidad);
+    if (tons !== null) { g.tons += tons; g.tonsCount++; }
+    if (mcs !== null && mcs > 0) { g.mcs += mcs; g.mcsCount++; }
+    if (density !== null && density > 0) { g.density += density; g.densityCount++; }
+  }
+  const list = [...groups.values()].sort((a,b) => a.origen.localeCompare(b.origen,"es") || a.producto.localeCompare(b.producto,"es"));
+  for (const g of list) {
+    if (g.tonsCount === g.viajes && g.mcsCount === g.viajes && g.mcs > 0) {
+      g.densidad = g.tons / g.mcs; g.criterio = "TONS / MCS";
+    } else if (g.densityCount === g.viajes) {
+      g.densidad = g.density / g.densityCount; g.criterio = "Promedio simple planilla";
+    } else { g.densidad = null; g.criterio = "Sin datos completos"; }
+  }
+  return {list,excluded};
+}
+function renderSummary() {
+  const {list,excluded} = groupedSummary();
+  $("summaryInfo").textContent = "Datos de la planilla, incluidos los remitos no encontrados en FAS. " +
+    "La densidad se calcula con TONS/MCS cuando el grupo tiene datos completos. En otro caso se usa el promedio de densidad informado si está completo. " +
+    "Se excluyen números inválidos o duplicados en la planilla (" + excluded + " filas).";
+  $("summaryRows").replaceChildren();
+  for (const g of list) {
+    const tr = el("tr");
+    const tons = g.tonsCount ? fmt(g.tons) + (g.tonsCount < g.viajes ? " (parcial)" : "") : "—";
+    const mcs = g.mcsCount ? fmt(g.mcs) + (g.mcsCount < g.viajes ? " (parcial)" : "") : "—";
+    const density = g.densidad === null ? "—" : g.densidad.toLocaleString("es-UY",{minimumFractionDigits:3,maximumFractionDigits:6});
+    for (const v of [g.origen,g.producto,g.viajes,tons,density,mcs,g.criterio]) tr.append(el("td",v));
+    $("summaryRows").append(tr);
+  }
+}
+function selectStatus(status) {
+  $("filter").value = status; $("search").value = ""; page = 0;
+  $("allResults").open = true;
+  draw(); $("allResults").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function updateStatusCards() {
+  for (const card of $("cards").querySelectorAll("button")) {
+    const active = card.dataset.status === $("filter").value;
+    card.classList.toggle("selected",active); card.setAttribute("aria-pressed",String(active));
+  }
+}
 function render() {
   $("mode").textContent = hasVolume ? "Control de ingresos · MCS disponible para el acumulado informativo." :
     "Control de ingresos.";
@@ -127,8 +180,10 @@ function render() {
   const all = el("option","Todos los estados"); all.value = ""; $("filter").append(all);
   for (const status of ["TOTAL", ...statuses]) {
     const count = status === "TOTAL" ? results.length : results.filter(r => r.status === status).length;
-    if (status !== "TOTAL" && !count) continue;
-    const card = el("div",null,"card " + (status === "TOTAL" ? "" : tone(status)));
+    if (status !== "TOTAL" && status !== "NO ENCONTRADO" && !count) continue;
+    const card = el("button",null,"card status-card " + (status === "TOTAL" ? "" : tone(status)));
+    card.type = "button"; card.dataset.status = status === "TOTAL" ? "" : status;
+    card.onclick = () => selectStatus(card.dataset.status);
     card.append(el("strong", count), el("span", status)); $("cards").append(card);
     if (status !== "TOTAL") { const o = el("option",status); o.value = status; $("filter").append(o); }
   }
@@ -144,7 +199,7 @@ function render() {
       $("volumeRows").append(tr);
     }
   }
-  renderFieldTables();
+  renderFieldTables(); renderSummary();
   $("search").value = ""; draw();
 }
 function filtered() {
@@ -230,6 +285,7 @@ function differenceDetail(r) {
 }
 function draw() {
   const list = filtered();
+  updateStatusCards();
   page = Math.min(page, Math.max(0, Math.ceil(list.length / size) - 1));
   const columns = controlFields();
   const head = el("tr");
@@ -237,7 +293,7 @@ function draw() {
   $("resultHead").replaceChildren(head);
   $("rows").replaceChildren();
   for (const r of list.slice(page * size, (page + 1) * size)) {
-    const tr = el("tr");
+    const tr = el("tr",null,r.status === "NO ENCONTRADO" ? "missing-row" : "");
     for (const x of [r.row.fila,r.row.numero,r.sys?.remito || "—"]) tr.append(el("td",x));
     const review = el("td");
     review.append(el("span",reviewFields(r),"badge " + (r.status === "CORRECTO" ? "ok" : "bad")));
@@ -290,6 +346,15 @@ $("export").onclick = async () => {
       tab.getRow(1).fill = {type:"pattern",pattern:"solid",fgColor:{argb:"FFC65312"}};
       tab.views = [{state:"frozen",ySplit:1}];
     }
+    const summary = out.addWorksheet("Resumen origen producto");
+    summary.addRow(["Origen","Producto","Viajes","TONS","Densidad","MCS","Cálculo densidad","Filas con TONS","Filas con MCS"]);
+    for (const g of groupedSummary().list) summary.addRow([g.origen,g.producto,g.viajes,
+      g.tonsCount ? g.tons : null,g.densidad,g.mcsCount ? g.mcs : null,g.criterio,g.tonsCount,g.mcsCount]);
+    summary.columns.forEach(c => c.width = 23);
+    summary.getColumn(5).numFmt = "0.000000";
+    summary.getRow(1).font = {bold:true,color:{argb:"FFFFFFFF"}};
+    summary.getRow(1).fill = {type:"pattern",pattern:"solid",fgColor:{argb:"FFC65312"}};
+    summary.views = [{state:"frozen",ySplit:1}];
     if (hasVolume) {
       const vs = out.addWorksheet("Acumulado MCS");
       vs.addRow(["Fecha","Origen","Producto","Viajes","MCS planilla"]);

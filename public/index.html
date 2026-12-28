@@ -32,8 +32,16 @@
 <p>Seleccioná una tarjeta para ver los remitos con diferencias de ese campo. Los duplicados y los remitos no encontrados se consultan en el listado general.</p>
 <div id="fieldCards" class="cards"></div>
 <div id="fieldTables"></div>
+<div class="summary-panel">
+<h3>Resumen por origen y producto</h3>
+<p id="summaryInfo"></p>
+<div class="tablewrap"><table>
+<thead><tr><th>Origen</th><th>Producto</th><th>Viajes</th><th>TONS</th><th>Densidad</th><th>MCS</th><th>Cálculo densidad</th></tr></thead>
+<tbody id="summaryRows"></tbody>
+</table></div>
+</div>
 <div id="volume" hidden><h3>Acumulado de MCS</h3><p id="volumeInfo"></p><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Origen UPM</th><th>Producto UPM</th><th>Viajes</th><th>MCS planilla</th></tr></thead><tbody id="volumeRows"></tbody></table></div></div>
-<details class="all-results"><summary>Todos los remitos y filtros</summary>
+<details class="all-results" id="allResults"><summary>Todos los remitos y filtros</summary>
 <div class="tools">
 <select id="filter" aria-label="Estado"><option value="">Todos los estados</option></select>
 <input id="search" placeholder="Buscar remito, origen o producto" aria-label="Buscar">
