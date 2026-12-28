@@ -2,16 +2,16 @@
   "name": "revisor-upm",
   "main": "src/worker.js",
   "compatibility_date": "2025-09-01",
-  "compatibility_flags": ["nodejs_compat"],
-  "assets": {
-    "directory": "./public",
-    "binding": "ASSETS",
-    "run_worker_first": true
-  },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
       "id": "e912bd06caea4579b7b2ba470024ebe0"
     }
-  ]
+  ],
+  "build": {
+    "command": "npm run build"
+  }
 }

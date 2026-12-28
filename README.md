@@ -25,7 +25,7 @@ El número de UPM se cruza con `remitos2.rtoorigen`. Se consultan las entradas d
 4. En Workers & Pages → revisor-upm → Access, activá Protect this Worker behind Access para All traffic. Configurá una política Allow con Include → Emails ending in / Email domain y el dominio `fas.com.uy`. No agregues reglas Bypass ni Include Everyone.
 5. Configurá el método de identidad en Cloudflare Access. Podés usar One-time PIN por correo si está habilitado en tu cuenta. Verificá acceso con un correo corporativo y rechazo con uno externo.
 
-No se requiere API_TOKEN. El Worker comprueba la identidad proporcionada por Access y exige el dominio exacto. Si Access no está configurado, devuelve 403. El código no crea la política de Cloudflare automáticamente.
+La interfaz se sirve desde el Worker. Se requiere esta modalidad porque Static Assets no transmite ctx.access al código del Worker. No se requiere API_TOKEN. El Worker comprueba la identidad proporcionada por Access y exige el dominio exacto. Si Access no está configurado, devuelve 403. El código no crea la política de Cloudflare automáticamente.
 
 ## Prueba local
 

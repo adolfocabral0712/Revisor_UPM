@@ -1,5 +1,6 @@
 import { Client } from "pg";
 import { authorized } from "./access.js";
+import { assets } from "./generated-assets.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -10,7 +11,18 @@ export default {
   async fetch(request, env, ctx) {
     if (!await authorized(ctx)) return json({ error: "Acceso reservado a cuentas @fas.com.uy mediante Cloudflare Access" }, 403);
     const url = new URL(request.url);
-    if (url.pathname !== "/api/remitos") return env.ASSETS.fetch(request);
+    if (url.pathname !== "/api/remitos") {
+      const asset = Object.hasOwn(assets, url.pathname) ? assets[url.pathname] : null;
+      if (!asset) return new Response("Página no encontrada", { status: 404 });
+      if (request.method !== "GET" && request.method !== "HEAD") return new Response("Método no permitido", { status: 405 });
+      return new Response(request.method === "HEAD" ? null : asset.body, {
+        headers: {
+          "Content-Type": asset.type,
+          "Cache-Control": "private, no-store",
+          "X-Content-Type-Options": "nosniff"
+        }
+      });
+    }
     if (request.method !== "POST") return json({ error: "Método no permitido" }, 405);
     if (!env.HYPERDRIVE) return json({ error: "Configuración del servidor incompleta" }, 503);
     if (Number(request.headers.get("Content-Length") || 0) > 60000)
