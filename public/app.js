@@ -283,29 +283,42 @@ function differenceDetail(r) {
     return label + " (UPM: " + display(c.excel) + " / FAS: " + display(c.sistema) + ")";
   }).join(", ") || "—";
 }
+function remittanceDetail(r) {
+  if (r.status.startsWith("DUPLICADO") || r.status === "NUMERO INVALIDO" || r.status === "NO ENCONTRADO")
+    return el("span",r.status,"badge warn");
+  const issues = r.checks.filter(c => c.status !== "OK");
+  if (!issues.length) return el("span","—");
+  if (issues.length === 1) return el("span",differenceDetail(r),"bad");
+  const labels = {fecha:"FECHA",producto:"PRODUCTO",origen:"ORIGEN",matricula:"MATRÍCULA",neto:"TONS",bruto:"BRUTO",tara:"TARA"};
+  const details = el("details");
+  const summary = el("summary",issues.map(c => labels[c.key] || c.label).join(", "),"badge bad");
+  details.append(summary,el("p",differenceDetail(r)));
+  return details;
+}
 function draw() {
   const list = filtered();
   updateStatusCards();
   page = Math.min(page, Math.max(0, Math.ceil(list.length / size) - 1));
   const columns = controlFields();
   const head = el("tr");
-  for (const h of ["Fila","Número UPM","Remito FAS","Revisar", ...columns.map(c => c[1]),"Estado","Detalle"]) head.append(el("th",h));
+  for (const h of ["Número UPM","Remito FAS","Origen", ...columns.filter(([key]) => key !== "origen").map(c => c[1]),"Estado","Detalle"]) head.append(el("th",h));
   $("resultHead").replaceChildren(head);
   $("rows").replaceChildren();
   for (const r of list.slice(page * size, (page + 1) * size)) {
     const tr = el("tr",null,r.status === "NO ENCONTRADO" ? "missing-row" : "");
-    for (const x of [r.row.fila,r.row.numero,r.sys?.remito || "—"]) tr.append(el("td",x));
-    const review = el("td");
-    review.append(el("span",reviewFields(r),"badge " + (r.status === "CORRECTO" ? "ok" : "bad")));
-    tr.append(review);
-    for (const [key] of columns) {
+    for (const x of [r.row.numero,r.sys?.remito || "—"]) tr.append(el("td",x));
+    const origin = el("td");
+    const originStatus = checkStatus(r,"origen");
+    origin.append(el("span",display(r.row.origen),originStatus === "REVISAR" || originStatus === "SIN DATO" ? "badge bad" : ""));
+    tr.append(origin);
+    for (const [key] of columns.filter(([key]) => key !== "origen")) {
       const status = checkStatus(r,key), td = el("td");
       td.append(el("span",status,"badge " + tone(status)));
       tr.append(td);
     }
     const st = el("td"); st.append(el("span",r.status,"badge " + tone(r.status))); tr.append(st);
-    const td = el("td",differenceDetail(r),"detail");
-    tr.append(td); $("rows").append(tr);
+    const td = el("td",null,"detail");
+    td.append(remittanceDetail(r)); tr.append(td); $("rows").append(tr);
   }
   $("page").textContent = (list.length ? page + 1 : 0) + " / " + Math.ceil(list.length / size) + " · " + list.length + " filas";
   $("prev").disabled = page === 0; $("next").disabled = (page + 1) * size >= list.length;
