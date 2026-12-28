@@ -12,32 +12,24 @@ El número de UPM se cruza con `remitos2.rtoorigen`. Se consultan las entradas d
 ## Archivos
 
 - `public/index.html`, `public/style.css`, `public/app.js`, `public/core.js` contienen la interfaz y la comparación.
-- `src/worker.js` consulta PostgreSQL con parámetros y exige una clave de acceso.
+- `src/worker.js` consulta PostgreSQL con parámetros y exige una identidad autenticada por Cloudflare Access del dominio fas.com.uy.
 - `wrangler.jsonc` configura el Worker y Hyperdrive.
 - `scripts/vendor.mjs` copia ExcelJS a los archivos públicos durante el build.
 - `test/core.test.js` prueba la comparación con datos de ejemplo.
 
 ## Publicar desde GitHub
 
-1. Subí el contenido de esta carpeta a un repositorio de GitHub. El archivo `wrangler.jsonc` debe quedar en la raíz del proyecto.
-2. En Cloudflare, conectá el repositorio en Workers Builds. Usá `npm run build` como comando de compilación y `npx wrangler deploy` como comando de despliegue. Si el proyecto está en una subcarpeta, indicá esa carpeta como raíz.
-3. En `wrangler.jsonc`, reemplazá `REEMPLAZAR_CON_ID_DE_HYPERDRIVE` por el ID de tu configuración Hyperdrive conectada a LOGISTICA. El ID identifica la conexión. Las credenciales de PostgreSQL se configuran en Hyperdrive y permanecen fuera del repositorio.
-4. En el Worker, agregá un secreto de runtime llamado `API_TOKEN` en Settings → Variables and Secrets. Usá una clave larga y aleatoria. También podés hacerlo con `npx wrangler secret put API_TOKEN` desde la carpeta del proyecto. No lo guardes en GitHub.
-5. Abrí la URL del Worker. Ingresá la clave, seleccioná el XLSX y presioná Revisar planilla. La clave se mantiene en el formulario durante la sesión de la página.
+1. Subí el contenido de esta carpeta a la raíz de un repositorio de GitHub.
+2. En Cloudflare Workers Builds conectá el repositorio. Usá `npm run build` como comando de compilación y `npx wrangler deploy` como comando de despliegue.
+3. `wrangler.jsonc` contiene el ID de Hyperdrive proporcionado. Confirmá que corresponde a LOGISTICA.
+4. En Workers & Pages → revisor-upm → Access, activá Protect this Worker behind Access para All traffic. Configurá una política Allow con Include → Emails ending in / Email domain y el dominio `fas.com.uy`. No agregues reglas Bypass ni Include Everyone.
+5. Configurá el método de identidad en Cloudflare Access. Podés usar One-time PIN por correo si está habilitado en tu cuenta. Verificá acceso con un correo corporativo y rechazo con uno externo.
 
-Si Cloudflare requiere que el Worker exista antes de agregar el secreto, realizá primero el despliegue y luego configurá el secreto. La API queda deshabilitada hasta que exista.
+No se requiere API_TOKEN. El Worker comprueba la identidad proporcionada por Access y exige el dominio exacto. Si Access no está configurado, devuelve 403. El código no crea la política de Cloudflare automáticamente.
 
 ## Prueba local
 
-Con Node.js 22 o posterior, ejecutá
-
-```sh
-npm install
-npm test
-npm run build
-```
-
-Para probar contra Hyperdrive, configurá el ID en `wrangler.jsonc`, creá un archivo local `.dev.vars` con `API_TOKEN=tu_clave` y ejecutá `npm run dev`. No subas `.dev.vars` al repositorio.
+Con Node.js 22 o posterior ejecutá `npm install`, `npm test` y `npm run build`. La autenticación requiere Access en el Worker desplegado o una simulación local de ctx.access según la documentación de Cloudflare. Sin identidad el Worker devuelve 403.
 
 ## Reglas y límites
 

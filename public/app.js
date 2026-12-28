@@ -71,7 +71,6 @@ function readRows() {
 }
 $("run").addEventListener("click", async () => {
   if (busy || !book) return;
-  if (!$("token").value) { message("Ingresá la clave de acceso al Worker."); return; }
   busy = true; $("run").disabled = true; $("file").disabled = true; $("sheet").disabled = true;
   $("results").hidden = true;
   try {
@@ -91,7 +90,7 @@ $("run").addEventListener("click", async () => {
     for (let i = 0; i < nums.length; i += 500) {
       message("Consultando FAS " + Math.min(i + 500, nums.length) + " de " + nums.length + " remitos...");
       const response = await fetch("/api/remitos", {
-        method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + $("token").value },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ numeros: nums.slice(i, i + 500) })
       });
       const data = await response.json();
